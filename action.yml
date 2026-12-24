@@ -1,0 +1,31 @@
+name: UpRock Crawl
+description: Load web pages on real devices in the country you choose, save them as markdown, and spot changes.
+author: UpRock
+branding: { icon: globe, color: orange }
+inputs:
+  api-key:
+    description: UpRock API key, from a repository secret. Create one at https://uprock.ai/app/api-keys.
+    required: true
+  urls:
+    description: Pages to load, one per line. Blank lines and lines starting with # are skipped.
+    required: true
+  country:
+    description: ISO country code (DE) or region (NA, EU, APAC, LATAM, MEA) to load the pages from.
+    default: US
+  device:
+    description: desktop or mobile.
+    default: desktop
+  output-dir:
+    description: Folder for the markdown files. Commit or cache it to compare with the next run.
+    default: uprock-pages
+  fail-on-change:
+    description: Set to true to fail the step when a page differs from the saved file.
+    default: "false"
+outputs:
+  changed:
+    description: JSON array of the pages that differ from their saved file.
+  failed:
+    description: JSON array of the pages that couldn't be loaded.
+runs:
+  using: node24
+  main: index.mjs
