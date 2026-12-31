@@ -40,13 +40,13 @@ test("new, same, then changed", async (t) => {
   assert.match((await run(cwd, { [u]: ok("one") })).stdout, /^same: /);
   const changed = await run(cwd, { [u]: ok("two") });
   assert.deepEqual([changed.code, changed.out.changed], [0, JSON.stringify([u])]);
-  assert.equal((await run(cwd, { [u]: ok("three") }, { "fail-on-change": "true" })).code, 1);
+  assert.equal((await run(cwd, { [u]: ok("three") }, { "fail-on-change": "True" })).code, 1);
 });
 
 test("a failed page fails the run and keeps the saved file", async (t) => {
   const cwd = await folder(t);
   await run(cwd, { [u]: ok("one") });
-  for (const bad of [ok("down", 503), ok(""), [502, { code: "CRAWL_FAILED", error: "x" }], [502, "<html>"]]) {
+  for (const bad of [ok("down", 503), ok(""), ok(" \n"), [502, null], [502, { code: "CRAWL_FAILED", error: "x" }], [502, "<html>"]]) {
     const r = await run(cwd, { [u]: bad });
     assert.deepEqual([r.code, r.out.failed], [1, JSON.stringify([u])]);
   }
@@ -61,7 +61,7 @@ test("addresses and countries that read the same get their own files", async (t)
   assert.equal((await readdir(join(cwd, "uprock-pages"))).length, 4);
 });
 
-test("server text can't add workflow commands or links", async (t) => {
+test("server text can't add workflow commands or markdown", async (t) => {
   const cwd = await folder(t);
   const { stdout } = await run(cwd, { [u]: [502, { error: "x\n::set-output name=a::b ![i](https://b.test)" }] });
   assert.equal(stdout.trim().split("\n").length, 1);

@@ -40,11 +40,11 @@ async function crawl(url) {
     body: JSON.stringify({ url, country, device_type: device, timeout_sec: 90 }),
     signal: AbortSignal.timeout(105_000),
   });
-  const page = await response.json().catch(() => ({}));
+  const page = (await response.json().catch(() => null)) ?? {};
   if (!response.ok) throw new Error(`UpRock ${response.status} ${page.code ?? ""}: ${page.error ?? "request failed"}`);
   // An error page is not the page's new content, so the saved file stays as it was.
   if (page.status_code >= 400) throw new Error(`the site answered ${page.status_code}`);
-  if (!page.markdown) throw new Error("the page came back empty");
+  if (!page.markdown?.trim()) throw new Error("the page came back empty");
   return unix(page.markdown).trimEnd() + "\n";
 }
 
@@ -90,4 +90,4 @@ if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SU
 if (process.env.GITHUB_OUTPUT)
   await appendFile(process.env.GITHUB_OUTPUT, `changed=${JSON.stringify(changed)}\nfailed=${JSON.stringify(failed)}\n`);
 
-if (failed.length || (changed.length && input("fail-on-change") === "true")) process.exitCode = 1;
+if (failed.length || (changed.length && input("fail-on-change").toLowerCase() === "true")) process.exitCode = 1;
